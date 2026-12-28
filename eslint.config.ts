@@ -14,7 +14,9 @@ export default ts.config(
       }
     },
     rules: {
-      'vue/multi-word-component-names': 'off'
+      'vue/multi-word-component-names': 'off',
+      // TypeScript already checks this, and knows the DOM types.
+      'no-undef': 'off'
     }
   }
 )
