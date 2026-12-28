@@ -9,9 +9,8 @@ export default defineConfig({
     ui({
       ui: {
         colors: {
-          primary: "violet",
-          neutral: "slate",
-        },
+          neutral: 'neutral'
+        }
       },
     }),
   ],
