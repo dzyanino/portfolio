@@ -10,6 +10,14 @@ export const i18nConfigs: I18nOptions = {
      * English messages
      */
     en: {
+      reader: {
+        controls: "Story controls",
+        next: "Next",
+        previous: "Previous",
+        loading: "Loading…",
+        rotate: "Turn your phone sideways for a bigger page.",
+        position: "Page {page} of {pages}, panel {panel} of {panels}",
+      },
       banner: {
         message: "Android will become a locked-down platform on September 1, 2026.",
         action: "Take action",
@@ -132,6 +140,14 @@ export const i18nConfigs: I18nOptions = {
      * French messages
      */
     fr: {
+      reader: {
+        controls: "Commandes de lecture",
+        next: "Suivant",
+        previous: "Précédent",
+        loading: "Chargement…",
+        rotate: "Tournez votre téléphone pour agrandir la page.",
+        position: "Page {page} sur {pages}, case {panel} sur {panels}",
+      },
       banner: {
         message: "Android va devenir une plateforme verrouillée le 1 Septembre 2026.",
         action: "Agir",
