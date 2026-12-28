@@ -1,13 +1,10 @@
 <script lang="ts" setup>
-// import { useI18n } from "vue-i18n";
-
-// const { t } = useI18n();
+import MangaReader from "../components/Manga/MangaReader.vue";
+import { book } from "../manga/book";
 </script>
 
 <template>
-  <div>
-    <UMain>
-      <p>test</p>
-    </UMain>
-  </div>
+  <MangaReader :book="book">
+    <LocaleSelector />
+  </MangaReader>
 </template>
