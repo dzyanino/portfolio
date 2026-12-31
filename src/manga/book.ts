@@ -15,103 +15,48 @@ export const book: Book = {
       panels: [
         {
           id: "p1",
-          shape: [[28, 28], [760, 28], [660, 380], [28, 420]],
-          art: { kind: "image", src: "page-01/panel-1.webp" },
+          shape: [[28, 28], [550, 28], [550, 360], [28, 360]],
+          art: { kind: "image", src: "page-01/panel-01/01.webp" },
           alt: {
-            en: "Panel 1: single image, art to come.",
-            fr: "Case 1 : image simple, dessin à venir.",
+            en: "01",
+            fr: "01",
           },
-          bubbles: [
-            {
-              id: "hello",
-              box: [36, 34, 250, 120],
-              tail: [245, 195],
-              text: {
-                en: "Salama, I'm Doneli Dzyanino!",
-                fr: "Salama, je suis Doneli Dzyanino !",
-              },
-            },
-          ],
         },
         {
           id: "p2",
-          shape: [[779, 28], [1252, 28], [1252, 342], [679, 379]],
-          art: { kind: "frames", dir: "page-01/panel-2", count: 12, fps: 6 },
+          shape: [[570, 28], [950, 28], [950, 360], [570, 360]],
+          art: { kind: "image", src: "page-01/panel-02/02.webp" },
           alt: {
-            en: "Panel 2: animation played once, art to come.",
-            fr: "Case 2 : animation jouée une fois, dessin à venir.",
+            en: "02",
+            fr: "02",
           },
         },
         {
           id: "p3",
-          shape: [[28, 438], [1252, 360], [1252, 692], [28, 692]],
-          art: {
-            kind: "layers",
-            layers: [
-              { id: "background", src: "page-01/panel-3/background.webp" },
-              {
-                id: "body",
-                src: "page-01/panel-3/body.webp",
-                box: [470, 92, 230, 240],
-                origin: "50% 100%",
-                idle: { scale: 1.015, duration: 1.6 },
-              },
-              {
-                id: "arm",
-                src: "page-01/panel-3/arm.webp",
-                box: [690, 130, 220, 70],
-                origin: "0% 50%",
-              },
-              {
-                id: "effect",
-                src: "page-01/panel-3/effect.webp",
-                box: [960, 50, 210, 90],
-                idle: { y: -8, duration: 0.9 },
-              },
-            ],
-          },
+          shape: [[970, 28], [1252, 28], [1252, 360], [970, 360]],
+          art: { kind: "image", src: "page-01/03.webp" },
           alt: {
-            en: "Panel 3: layered image with a clickable arm, art to come.",
-            fr: "Case 3 : image en calques avec un bras cliquable, dessin à venir.",
+            en: "03",
+            fr: "03",
           },
-          bubbles: [
-            {
-              id: "intro",
-              box: [70, 128, 330, 130],
-              tail: [462, 205],
-              text: {
-                en: "All right, let's do this one last time. Click my arm!",
-                fr: "Allez, je vous la refais une dernière fois. Cliquez sur mon bras !",
-              },
-              size: 17,
-            },
-            {
-              id: "ouch",
-              kind: "shout",
-              box: [950, 165, 230, 145],
-              tail: [890, 185],
-              text: { en: "Hey!", fr: "Hé !" },
-              size: 26,
-              hidden: true,
-            },
-          ],
-          hotspots: [
-            {
-              id: "arm",
-              label: { en: "Raise the arm", fr: "Lever le bras" },
-              area: [[690, 130], [910, 130], [910, 200], [690, 200]],
-              actions: [
-                {
-                  type: "animate",
-                  layer: "arm",
-                  to: { rotation: -28 },
-                  duration: 0.45,
-                  ease: "back.out(2.5)",
-                },
-                { type: "bubble", bubble: "ouch" },
-              ],
-            },
-          ],
+        },
+        {
+          id: "p4",
+          shape: [[28, 380], [596, 380], [506, 692], [28, 692]],
+          art: { kind: "image", src: "page-01/04.webp" },
+          alt: {
+            en: "04",
+            fr: "04",
+          },
+        },
+        {
+          id: "p5",
+          shape: [[616, 380], [1252, 380], [1252, 692], [526, 692]],
+          art: { kind: "image", src: "page-01/05.webp" },
+          alt: {
+            en: "05",
+            fr: "05",
+          },
         },
       ],
     },
@@ -123,23 +68,14 @@ export const book: Book = {
           shape: [[28, 28], [430, 28], [350, 692], [28, 692]],
           art: { kind: "image", src: "page-02/panel-1.webp" },
           alt: {
-            en: "Panel 1: tall single image, art to come.",
-            fr: "Case 1 : image simple en hauteur, dessin à venir.",
+            en: "01",
+            fr: "01",
           },
-          bubbles: [
-            {
-              id: "caption",
-              kind: "caption",
-              box: [20, 20, 240, 64],
-              text: { en: "Meanwhile…", fr: "Pendant ce temps…" },
-              size: 16,
-            },
-          ],
         },
         {
           id: "p2",
           shape: [
-            [448, 28], [1252, 28], [1252, 290], [840, 374], [806, 328], [403, 400],
+            [450, 28], [850, 28], [850, 290], [418, 290],
           ],
           art: {
             kind: "frames",
@@ -149,14 +85,31 @@ export const book: Book = {
             loop: true,
           },
           alt: {
-            en: "Panel 2: looping animation, art to come.",
-            fr: "Case 2 : animation en boucle, dessin à venir.",
+            en: "02",
+            fr: "02",
           },
         },
         {
           id: "p3",
           shape: [
-            [401, 418], [798, 348], [832, 394], [1252, 308], [1252, 692], [368, 692],
+            [870, 28], [1252, 28], [1252, 290], [870, 290],
+          ],
+          art: {
+            kind: "frames",
+            dir: "page-02/panel-2",
+            count: 8,
+            fps: 8,
+            loop: true,
+          },
+          alt: {
+            en: "02",
+            fr: "02",
+          },
+        },
+        {
+          id: "p4",
+          shape: [
+            [416, 310], [1252, 310], [1252, 692], [370, 692]
           ],
           art: { kind: "image", src: "page-02/panel-3.webp" },
           alt: {
@@ -185,6 +138,93 @@ export const book: Book = {
               href: "https://github.com/dzyanino",
             },
           ],
+        },
+      ],
+    },
+    {
+      id: "page-03",
+      panels: [
+        {
+          id: "p1",
+          shape: [[28, 28], [430, 28], [430, 290], [28, 290]],
+          art: { kind: "image", src: "page-02/panel-1.webp" },
+          alt: {
+            en: "01",
+            fr: "01",
+          },
+        },
+        {
+          id: "p2",
+          shape: [
+            [450, 28], [1252, 28], [1252, 290], [450, 290],
+          ],
+          art: {
+            kind: "frames",
+            dir: "page-02/panel-2",
+            count: 8,
+            fps: 8,
+            loop: true,
+          },
+          alt: {
+            en: "02",
+            fr: "02",
+          },
+        },
+        {
+          id: "p3",
+          shape: [
+            [28, 310], [1252, 310], [1252, 692], [28, 692]
+          ],
+          art: { kind: "image", src: "page-02/panel-3.webp" },
+          alt: {
+            en: "Panel 3: single image with a link, art to come.",
+            fr: "Case 3 : image simple avec un lien, dessin à venir.",
+          },
+        },
+      ],
+    },
+    {
+      id: "page-04",
+      panels: [
+        {
+          id: "p1",
+          shape: [[28, 28], [350, 28], [430, 692], [28, 692]],
+          art: { kind: "image", src: "page-02/panel-1.webp" },
+          alt: {
+            en: "01",
+            fr: "01",
+          },
+        },
+        {
+          id: "p2",
+          shape: [
+            [370, 28], [1252, 28], [1252, 692], [450, 692],
+          ],
+          art: {
+            kind: "frames",
+            dir: "page-02/panel-2",
+            count: 8,
+            fps: 8,
+            loop: true,
+          },
+          alt: {
+            en: "02",
+            fr: "02",
+          },
+        },
+      ],
+    },
+    {
+      id: "page-05",
+      panels: [
+        {
+          id: "p1",
+          shape: [[28, 28], [1252, 28], [1252, 692], [28, 692]],
+          art: { kind: "image", src: "page-02/panel-1.webp" },
+          alt: {
+            en: "01",
+            fr: "01",
+          },
         },
       ],
     },
