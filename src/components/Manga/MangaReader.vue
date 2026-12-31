@@ -2,11 +2,12 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { useElementSize, useEventListener, useMediaQuery } from "@vueuse/core";
-import { createArtStore } from "../../manga/art";
+import { createArtStore, type PageArt } from "../../manga/art";
 import { STAGE_HEIGHT, STAGE_WIDTH } from "../../manga/geometry";
-import type { Book } from "../../manga/types";
+import { clearFlip, flipPage } from "../../manga/pageFlip";
+import type { Book, Page } from "../../manga/types";
 import InkWipe from "./InkWipe.vue";
-import MangaPanel from "./MangaPanel.vue";
+import MangaPage from "./MangaPage.vue";
 
 const props = defineProps<{ book: Book }>();
 
@@ -30,16 +31,17 @@ const pageIndex = ref(0);
 /** How many panels of the page are revealed. */
 const shown = ref(0);
 const page = computed(() => pages.value[pageIndex.value]!);
-const pageArt = shallowRef(store.load(page.value));
 
-const panels = useTemplateRef<InstanceType<typeof MangaPanel>[]>("panels");
+/** Pages on the stage: one, or two while a page is being flipped. */
+const sheets = shallowRef<{ page: Page; art: PageArt }[]>([]);
+const sheetFor = (target: Page) => ({ page: target, art: store.load(target) });
+sheets.value = [sheetFor(page.value)];
+
+const sheetRefs = useTemplateRef<InstanceType<typeof MangaPage>[]>("sheetRefs");
 const wipe = useTemplateRef<InstanceType<typeof InkWipe>>("wipe");
 
-/** Vue does not keep these refs in page order, hence the search by id. */
-function panelAt(index: number) {
-  const { id } = page.value.panels[index]!;
-  return panels.value!.find((panel) => panel.id === id)!;
-}
+const sheetOf = ({ id }: Page) => sheetRefs.value!.find((sheet) => sheet.id === id)!;
+const panelAt = (index: number) => sheetOf(page.value).panelAt(index);
 
 /** What is moving: one panel, a whole page change, or nothing. */
 const activity = ref<"page" | "panel" | "none">("page");
@@ -81,7 +83,7 @@ async function artLoaded() {
   loading.value = true;
   let timer: ReturnType<typeof setTimeout>;
   await Promise.race([
-    pageArt.value.loading,
+    store.load(page.value).loading,
     new Promise((resolve) => { timer = setTimeout(resolve, LOAD_TIMEOUT); }),
   ]);
   clearTimeout(timer!);
@@ -94,29 +96,62 @@ function preloadAround() {
   if (next) store.load(next);
 }
 
-async function changePage(step: 1 | -1) {
-  activity.value = "page";
-  store.load(pages.value[pageIndex.value + step]!);
-
-  const forwards = step === 1;
-  const towards = forwards === (props.book.direction === "ltr") ? "left" : "right";
-  await play(wipe.value!.cover(towards));
-
+/** Moves to the page `step` away and prepares its panels. */
+async function openPage(step: 1 | -1, keepOld: boolean) {
+  const old = sheets.value;
   pageIndex.value += step;
   shown.value = 0;
-  pageArt.value = store.load(page.value);
+  const opened = sheetFor(page.value);
+  // The old page stays last, hence on top, until the new one is ready.
+  sheets.value = keepOld ? [opened, ...old] : [opened];
   await nextTick();
   await artLoaded();
+  if (unmounted || step === 1) return;
+  sheetOf(page.value).showAll();
+  shown.value = page.value.panels.length;
+}
+
+async function wipeToPage(step: 1 | -1) {
+  const towards = (step === 1) === (props.book.direction === "ltr") ? "left" : "right";
+  await play(wipe.value!.cover(towards));
+  await openPage(step, false);
+  if (!unmounted) await play(wipe.value!.clear());
+}
+
+async function flipToPage(step: 1 | -1) {
+  const oldPage = page.value;
+  await openPage(step, true);
   if (unmounted) return;
 
-  if (!forwards) {
-    for (const panel of panels.value!) panel.reveal().progress(1);
-    shown.value = page.value.panels.length;
-  }
-  await play(wipe.value!.clear());
+  const oldSheet = sheetOf(oldPage);
+  const newSheet = sheetOf(page.value);
+  const forwards = step === 1;
+  await play(flipPage({
+    sheet: forwards ? oldSheet : newSheet,
+    under: forwards ? newSheet : oldSheet,
+    spine: props.book.direction === "ltr" ? "left" : "right",
+    forwards,
+  }));
+  clearFlip(newSheet);
+  sheets.value = [sheetFor(page.value)];
+  await nextTick();
+}
+
+async function changePage(step: 1 | -1) {
+  activity.value = "page";
+  const target = pages.value[pageIndex.value + step]!;
+  store.load(target);
+
+  // Going back undoes the transition that led to the current page.
+  const { transition = "flip" } = step === 1 ? target : page.value;
+  // With reduced motion, the ink is only a quick fade: use it everywhere.
+  if (transition === "flip" && !reducedMotion.value) await flipToPage(step);
+  else await wipeToPage(step);
+  if (unmounted) return;
+
   // Only now: freeing the old page earlier could stutter the animation.
   preloadAround();
-  if (forwards) await revealNextPanel();
+  if (step === 1) await revealNextPanel();
 
   hurry = false;
   activity.value = "none";
@@ -197,13 +232,14 @@ useEventListener(window, "keydown", (event) => {
           transform: `translate(-50%, -50%) scale(${scale})`,
         }"
       >
-        <MangaPanel
-          v-for="panel in page.panels"
-          :key="`${page.id}/${panel.id}`"
-          ref="panels"
-          :panel="panel"
-          :page-art="pageArt"
+        <MangaPage
+          v-for="sheet in sheets"
+          :key="sheet.page.id"
+          ref="sheetRefs"
+          :page="sheet.page"
+          :page-art="sheet.art"
           :reduced-motion="reducedMotion"
+          :inert="sheet.page !== page"
         />
         <InkWipe
           ref="wipe"
@@ -267,14 +303,13 @@ useEventListener(window, "keydown", (event) => {
   color: var(--ui-text-highlighted);
 }
 
-/* "clip" and not "hidden": focusing a hotspot must not scroll the stage. */
-.viewport,
-.stage {
-  overflow: clip;
-}
-
+/*
+ * The stage itself does not clip: a page being flipped comes towards the
+ * reader and grows past its edges.
+ */
 .viewport {
   position: relative;
+  overflow: clip;
 }
 
 .stage {
@@ -286,6 +321,7 @@ useEventListener(window, "keydown", (event) => {
 
 .loading {
   position: absolute;
+  z-index: 3;
   top: 50%;
   left: 50%;
   padding: 8px 16px;

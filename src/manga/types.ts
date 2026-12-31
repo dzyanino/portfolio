@@ -105,8 +105,13 @@ export interface Panel {
   hotspots?: Hotspot[];
 }
 
+/** "ink" floods the page; "flip" turns it like a book. */
+export type Transition = "ink" | "flip";
+
 export interface Page {
   id: string;
+  /** How the story arrives here from the page before, and goes back to it. Default: "flip". */
+  transition?: Transition;
   /** In reading order: this is the order in which they are revealed. */
   panels: Panel[];
 }

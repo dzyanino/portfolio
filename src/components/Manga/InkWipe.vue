@@ -102,6 +102,7 @@ defineExpose({ cover, clear });
 .ink {
   position: absolute;
   inset: 0;
+  z-index: 3;
   width: 100%;
   height: 100%;
   fill: #111;
